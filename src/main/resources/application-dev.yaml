@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/db_2024100300418?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  map-underscore-to-camel-case: true
+  type-aliases-package: com.example.smartshop.entity
+
+logging:
+  level:
+    com.example.smartshop.mapper: debug

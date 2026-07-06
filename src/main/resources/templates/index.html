@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>智慧商品信息管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #f0f2f5; min-height: 100vh; }
+
+        /* 顶部导航栏 */
+        .navbar { background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 12px rgba(0,0,0,0.3); position: sticky; top: 0; z-index: 100; }
+        .navbar .logo { font-size: 22px; font-weight: bold; color: #fff; letter-spacing: 2px; }
+        .navbar .logo span { color: #4fc3f7; }
+        .navbar .nav-links { display: flex; gap: 30px; align-items: center; }
+        .navbar .nav-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 15px; transition: 0.3s; padding: 6px 12px; border-radius: 6px; }
+        .navbar .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.1); }
+        .navbar .nav-links a.active { color: #4fc3f7; background: rgba(79,195,247,0.15); }
+        .navbar .user-info { color: rgba(255,255,255,0.6); font-size: 14px; }
+        .navbar .user-info strong { color: #fff; }
+        .navbar .logout-btn { color: #ff6b6b !important; }
+        .navbar .logout-btn:hover { background: rgba(255,107,107,0.15) !important; color: #ff6b6b !important; }
+
+        /* 主内容 */
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+
+        /* 欢迎横幅 */
+        .hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 50px 40px; color: white; text-align: center; margin-bottom: 40px; box-shadow: 0 4px 20px rgba(102,126,234,0.3); }
+        .hero h1 { font-size: 36px; margin-bottom: 12px; letter-spacing: 2px; }
+        .hero p { font-size: 18px; opacity: 0.9; max-width: 600px; margin: 0 auto; }
+
+        /* 功能卡片 */
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .card { background: white; border-radius: 14px; padding: 30px 25px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; border: 1px solid #f0f0f0; }
+        .card:hover { transform: translateY(-6px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+        .card .icon { font-size: 48px; margin-bottom: 16px; display: block; }
+        .card h3 { color: #2c3e50; font-size: 20px; margin-bottom: 10px; }
+        .card p { color: #909399; font-size: 14px; line-height: 1.6; }
+        .card a { display: inline-block; margin-top: 16px; padding: 8px 24px; border-radius: 20px; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.3s; }
+        .card-blue a { background: #409eff; color: white; }
+        .card-blue a:hover { background: #337ecc; }
+        .card-green a { background: #67c23a; color: white; }
+        .card-green a:hover { background: #529b2e; }
+        .card-orange a { background: #e6a23c; color: white; }
+        .card-orange a:hover { background: #cf9236; }
+
+        /* 统计信息 */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+        .stat-item { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #409eff; }
+        .stat-item .number { font-size: 28px; font-weight: bold; color: #2c3e50; }
+        .stat-item .label { color: #909399; font-size: 14px; margin-top: 4px; }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 12px; padding: 12px 20px; }
+            .navbar .nav-links { flex-wrap: wrap; justify-content: center; gap: 15px; }
+            .hero h1 { font-size: 26px; }
+            .hero { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<div class="navbar">
+    <div class="logo">🛒 智慧<span>商品</span></div>
+    <div class="nav-links">
+        <a href="/" class="active">🏠 首页</a >
+        <a href="/products">📋 商品管理</a >
+        <a sec:authorize="hasRole('ROLE_admin')" href="/categories">📂 分类管理</a >
+        <a sec:authorize="hasRole('ROLE_admin')" href="/products/add">➕ 添加商品</a >
+        <span class="user-info">
+            👤 <strong sec:authentication="name"></strong>
+            <span sec:authorize="hasRole('ROLE_admin')" style="color:#4fc3f7;font-weight:bold;">(管理员)</span>
+            <span sec:authorize="hasRole('ROLE_normal')" style="color:#67c23a;font-weight:bold;">(普通用户)</span>
+        </span>
+        <a href="/logout" class="logout-btn">🚪 退出</a >
+    </div>
+</div>
+
+<!-- 主内容 -->
+<div class="container">
+
+    <!-- 欢迎横幅 -->
+    <div class="hero">
+        <h1>📊 欢迎使用智慧商品信息管理系统</h1>
+        <p>高效管理您的商品数据，让信息更智能</p >
+    </div>
+
+    <!-- 功能卡片 -->
+    <div class="cards">
+        <!-- 商品管理 -->
+        <div class="card card-blue">
+            <span class="icon">📦</span>
+            <h3>商品管理</h3>
+            <p>查看、搜索、管理所有商品信息，支持分页展示</p >
+            <a href="/products">进入管理 →</a >
+        </div>
+
+        <!-- 分类管理（仅管理员可见） -->
+        <div class="card card-green" sec:authorize="hasRole('ROLE_admin')">
+            <span class="icon">📂</span>
+            <h3>分类管理</h3>
+            <p>管理商品分类，便于商品归类与检索</p >
+            <a href="/categories">进入管理 →</a >
+        </div>
+
+        <!-- 添加商品（仅管理员可见） -->
+        <div class="card card-orange" sec:authorize="hasRole('ROLE_admin')">
+            <span class="icon">➕</span>
+            <h3>添加商品</h3>
+            <p>快速添加新商品到系统中</p >
+            <a href="/products/add">立即添加 →</a >
+        </div>
+    </div>
+
+    <!-- 统计信息 -->
+    <div class="stats">
+        <div class="stat-item" style="border-color:#409eff;">
+            <div class="number" th:text="${productCount != null ? productCount : '加载中...'}">0</div>
+            <div class="label">📦 商品总数</div>
+        </div>
+        <div class="stat-item" style="border-color:#67c23a;">
+            <div class="number" th:text="${categoryCount != null ? categoryCount : '加载中...'}">0</div>
+            <div class="label">📂 分类总数</div>
+        </div>
+        <div class="stat-item" style="border-color:#e6a23c;">
+            <div class="number" th:text="${totalPages != null ? totalPages : '加载中...'}">0</div>
+            <div class="label">📄 总页数</div>
+        </div>
+        <div class="stat-item" style="border-color:#f56c6c;">
+            <div class="number">🔒</div>
+            <div class="label">安全认证已启用</div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
